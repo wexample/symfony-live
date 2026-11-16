@@ -1,6 +1,6 @@
 # symfony-live
 
-Version: 5.8.2
+Version: 5.8.3
 
 Server side of Wex live updates: Mercure topics, subscriber tokens and publication
 
