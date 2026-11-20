@@ -28,6 +28,9 @@
   "extra": {
     "install": {
       "bundle_env": "all",
+      "bundles": {
+        "Symfony\\Bundle\\MercureBundle\\MercureBundle": "all"
+      },
       "files": {
         "src/Resources/install/config/packages/mercure.yaml": "config/packages/mercure.yaml"
       },
