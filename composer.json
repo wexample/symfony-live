@@ -3,7 +3,7 @@
   "description": "Server side of Wex live updates: Mercure topics, subscriber tokens and publication",
   "type": "library",
   "license": "MIT",
-  "version": "5.8.4",
+  "version": "5.8.5",
   "autoload": {
     "psr-4": {
       "Wexample\\SymfonyLive\\": "src/"
