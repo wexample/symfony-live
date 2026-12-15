@@ -35,4 +35,23 @@ class LiveSubscriberTokenService
             expiresAt: new DateTimeImmutable('+'.$this->ttlSeconds.' seconds'),
         );
     }
+
+    /**
+     * The hub's address subscribing to those topics, the token in it — an
+     * `EventSource` sets no header, the hub reads it as `authorization` —:
+     * what a page opens as it is, a stream told in a header — the end of a
+     * computation, symfony-api's `X-Computed-Watch`.
+     *
+     * @param string[] $topics as `buildSubscriberInfo()` takes them
+     */
+    public function buildSubscribeUrl(array $topics): string
+    {
+        $info = $this->buildSubscriberInfo($topics);
+        $query = implode('&', [
+            ...array_map(static fn (string $topic): string => 'topic='.rawurlencode($topic), $info->topics),
+            'authorization='.rawurlencode($info->jwt),
+        ]);
+
+        return $info->hubUrl.(str_contains($info->hubUrl, '?') ? '&' : '?').$query;
+    }
 }

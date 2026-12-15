@@ -124,6 +124,10 @@ publish claim at all. An app that needs something else in the envelope — an AP
 prefix on the topics, an internal variant of the route — calls
 `LiveSubscriberTokenService::buildSubscriberInfo()` from its own controller instead.
 
+## A stream to open as it is
+
+`LiveSubscriberTokenService::buildSubscribeUrl($topics)` is the hub's address subscribing to those topics, the subscriber token in it as `authorization` — an `EventSource` sets no header. What a server hands a page in one string: the end of a computation another service writes, as symfony-api's `X-Computed-Watch` names it, the client listening to it while it waits.
+
 ## Configuration
 
 The bundle prepends a `default` Mercure hub, so an app that ships the env vars needs no
