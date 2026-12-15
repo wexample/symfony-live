@@ -42,14 +42,18 @@ class LiveSubscriberTokenService
      * what a page opens as it is, a stream told in a header — the end of a
      * computation, symfony-api's `X-Computed-Watch`.
      *
+     * `$earliest`, what the hub still keeps of those topics told first —
+     * an end said before the page listened is heard all the same.
+     *
      * @param string[] $topics as `buildSubscriberInfo()` takes them
      */
-    public function buildSubscribeUrl(array $topics): string
+    public function buildSubscribeUrl(array $topics, bool $earliest = false): string
     {
         $info = $this->buildSubscriberInfo($topics);
         $query = implode('&', [
             ...array_map(static fn (string $topic): string => 'topic='.rawurlencode($topic), $info->topics),
             'authorization='.rawurlencode($info->jwt),
+            ...($earliest ? ['lastEventID=earliest'] : []),
         ]);
 
         return $info->hubUrl.(str_contains($info->hubUrl, '?') ? '&' : '?').$query;
