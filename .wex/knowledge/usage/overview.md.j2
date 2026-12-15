@@ -126,7 +126,7 @@ prefix on the topics, an internal variant of the route — calls
 
 ## A stream to open as it is
 
-`LiveSubscriberTokenService::buildSubscribeUrl($topics)` is the hub's address subscribing to those topics, the subscriber token in it as `authorization` — an `EventSource` sets no header. What a server hands a page in one string: the end of a computation another service writes, as symfony-api's `X-Computed-Watch` names it, the client listening to it while it waits. With `earliest: true`, what the hub still keeps of those topics is told first (`lastEventID=earliest`): an end published before the page listened is heard all the same — for a topic of its own, one computation's.
+`LiveSubscriberTokenService::buildSubscribeUrl($topics)` is the hub's address subscribing to those topics, the subscriber token in it as `authorization` — an `EventSource` sets no header. What a server hands a page in one string: the end of a computation another service writes, as symfony-api's `X-Computed-Watch` names it, the client listening to it while it waits.
 
 ## Configuration
 
