@@ -36,6 +36,11 @@ class LivePublisherService
      * stream for all the topics of its page (js-api-entity LiveUpdatesMultiplexer),
      * and Mercure does not say on which of them an update arrived.
      *
+     * Private: the hub hands it to the subscribers whose token names one of its
+     * topics, and to nobody else. Left public, it went to whoever listened —
+     * `topic=*` with no token on a hub that takes anonymous subscribers —, and
+     * the token a subscriber is handed restricted nothing.
+     *
      * @param string|string[] $topics
      *
      * @return string the update id returned by the hub
@@ -49,7 +54,8 @@ class LivePublisherService
         return $this->hub->publish(
             new Update(
                 $topics,
-                json_encode(['topics' => array_values($topics)] + $payload, JSON_THROW_ON_ERROR)
+                json_encode(['topics' => array_values($topics)] + $payload, JSON_THROW_ON_ERROR),
+                true
             )
         );
     }
