@@ -8,11 +8,13 @@ use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostRemoveEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\UnitOfWork;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Mercure\Exception\ExceptionInterface as MercureExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
 use Symfony\Contracts\Service\ResetInterface;
+use WeakMap;
 use Wexample\SymfonyHelpers\Entity\Interfaces\AbstractEntityInterface;
 use Wexample\SymfonyLive\Enum\LiveTopicAction;
 use Wexample\SymfonyLive\Helper\LiveTopicHelper;
@@ -36,9 +38,13 @@ use Wexample\SymfonyLive\Service\LivePublisherService;
 class LiveEntityPublishListener implements ResetInterface
 {
     /**
-     * @var array<array{0: AbstractEntityInterface, 1: LiveTopicAction}>
+     * What each flush has written so far, by its unit of work: a flush that
+     * fails never reaches postFlush, and what it noted goes with the manager
+     * it closed instead of being published by the next flush.
+     *
+     * @var WeakMap<UnitOfWork, array<array{0: AbstractEntityInterface, 1: LiveTopicAction}>>
      */
-    private array $pending = [];
+    private WeakMap $pending;
 
     /**
      * @var array<string, LiveEntityNormalizerInterface>|null
@@ -55,6 +61,7 @@ class LiveEntityPublishListener implements ResetInterface
         private readonly iterable $normalizers,
         private readonly ?LoggerInterface $logger = null,
     ) {
+        $this->pending = new WeakMap();
     }
 
     /**
@@ -63,28 +70,29 @@ class LiveEntityPublishListener implements ResetInterface
      */
     public function reset(): void
     {
-        $this->pending = [];
+        $this->pending = new WeakMap();
     }
 
     public function postPersist(PostPersistEventArgs $args): void
     {
-        $this->collect($args->getObject(), LiveTopicAction::CREATE);
+        $this->collect($args->getObjectManager()->getUnitOfWork(), $args->getObject(), LiveTopicAction::CREATE);
     }
 
     public function postUpdate(PostUpdateEventArgs $args): void
     {
-        $this->collect($args->getObject(), LiveTopicAction::UPDATE);
+        $this->collect($args->getObjectManager()->getUnitOfWork(), $args->getObject(), LiveTopicAction::UPDATE);
     }
 
     public function postRemove(PostRemoveEventArgs $args): void
     {
-        $this->collect($args->getObject(), LiveTopicAction::DELETE);
+        $this->collect($args->getObjectManager()->getUnitOfWork(), $args->getObject(), LiveTopicAction::DELETE);
     }
 
     public function postFlush(PostFlushEventArgs $args): void
     {
-        $pending = $this->pending;
-        $this->pending = [];
+        $unitOfWork = $args->getObjectManager()->getUnitOfWork();
+        $pending = $this->pending[$unitOfWork] ?? [];
+        unset($this->pending[$unitOfWork]);
 
         foreach ($pending as [$entity, $action]) {
             $data = $this->buildData($entity, $action);
@@ -143,7 +151,7 @@ class LiveEntityPublishListener implements ResetInterface
         return $topics;
     }
 
-    private function collect(object $entity, LiveTopicAction $action): void
+    private function collect(UnitOfWork $unitOfWork, object $entity, LiveTopicAction $action): void
     {
         if (! $entity instanceof AbstractEntityInterface) {
             return;
@@ -155,7 +163,7 @@ class LiveEntityPublishListener implements ResetInterface
             return;
         }
 
-        $this->pending[] = [$entity, $action];
+        $this->pending[$unitOfWork] = [...($this->pending[$unitOfWork] ?? []), [$entity, $action]];
     }
 
     private function buildData(
